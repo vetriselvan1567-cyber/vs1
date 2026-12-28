@@ -66,6 +66,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Theme Toggle
   const themeBtn = document.getElementById("theme-toggle");
   const root = document.documentElement;
+  if (document.body.dataset.authenticated !== "true") {
+    const savedTheme = localStorage.getItem("acc_theme");
+    if (savedTheme === "dark") root.classList.add("dark");
+    else if (savedTheme === "light") root.classList.remove("dark");
+  }
   const updateThemeIcon = () => {
     if (!themeBtn) return;
     const isDark = root.classList.contains("dark");

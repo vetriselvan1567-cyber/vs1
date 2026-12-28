@@ -5,96 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}AI Career Companion{% endblock %}</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'primary': '#4F46E5',
-            'on-primary': '#FFFFFF',
-            'primary-container': '#E2DFFF',
-            'on-primary-container': '#1D00A5',
-            'accent': '#06B6D4',
-            'on-accent': '#001F26',
-            'accent-container': '#D8F6FF',
-            'on-accent-container': '#003640',
-            'success': '#16A34A',
-            'on-success': '#272727',
-            'success-container': '#DCFCE7',
-            'on-success-container': '#14532D',
-            'warning': '#D97706',
-            'on-warning': '#2A2A2A',
-            'warning-container': '#FEF3C7',
-            'on-warning-container': '#78350F',
-            'danger': '#DC2626',
-            'on-danger': '#FFFFFF',
-            'danger-container': '#FEE2E2',
-            'on-danger-container': '#7F1D1D',
-            'light-surface': '#F8FAFC',
-            'light-on-surface': '#0F172A',
-            'light-surface-card': '#FFFFFF',
-            'light-on-surface-card': '#0F172A',
-            'light-surface-muted': '#F1F5F9',
-            'light-on-surface-muted': '#475569',
-            'light-outline': '#E2E8F0',
-            'light-outline-strong': '#CBD5E1',
-            'dark-surface': '#0B1120',
-            'dark-on-surface': '#E5E7EB',
-            'dark-surface-card': '#111827',
-            'dark-on-surface-card': '#E5E7EB',
-            'dark-surface-muted': '#1E293B',
-            'dark-on-surface-muted': '#9CA3AF',
-            'dark-outline': '#1F2937',
-            'dark-outline-strong': '#374151',
-          },
-          borderRadius: {
-            'sm': '4px',
-            'DEFAULT': '8px',
-            'md': '12px',
-            'lg': '16px',
-            'full': '9999px',
-          },
-          spacing: {
-            'xs': '4px',
-            'sm': '8px',
-            'md': '12px',
-            'lg': '16px',
-            'xl': '24px',
-            '2xl': '32px',
-            '3xl': '48px',
-            '4xl': '64px',
-          },
-          fontFamily: {
-            'display': ['"Inter"', 'sans-serif'],
-            'headline': ['"Inter"', 'sans-serif'],
-            'title': ['"Inter"', 'sans-serif'],
-            'body': ['"Inter"', 'sans-serif'],
-            'label': ['"Inter"', 'sans-serif'],
-            'caption': ['"Inter"', 'sans-serif'],
-          },
-          fontSize: {
-            'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
-            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
-            'title-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
-            'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
-            'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
-            'caption-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
-          },
-          transitionDuration: {
-            'state-change': '150ms',
-            'surface-enter': '250ms',
-            'surface-exit': '150ms',
-          },
-        },
-      },
-    };
-  </script>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/tailwind.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
   <style>
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) {
