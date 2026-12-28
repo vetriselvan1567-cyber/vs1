@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}{{ resume.title }} — Resume Builder{% endblock %}
+{% block page_title %}Resume Builder{% endblock %}
+
+{% block content %}
+<!-- Builder Toolbar -->
+<section aria-label="Resume actions and template selector" class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-lg shadow-sm flex flex-wrap items-center justify-between gap-lg">
+  <div class="flex items-center gap-md min-w-0 flex-1">
+    <a href="{{ url_for('resume.list_resumes') }}" class="inline-flex items-center justify-center w-[38px] h-[38px] rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted" title="Back to My Resumes">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    <label for="resume-title-input" class="sr-only">Resume title</label>
+    <input id="resume-title-input" type="text" value="{{ resume.title }}" class="rounded px-md py-sm min-h-[40px] w-full max-w-xs bg-light-surface dark:bg-dark-surface border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface font-title text-title-sm focus:border-primary focus:ring-2 focus:ring-primary/20">
+    <span id="save-status-badge" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-caption text-caption-sm whitespace-nowrap">
+      <i class="bi bi-cloud-check-fill" aria-hidden="true"></i><span>Saved</span>
+    </span>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-md">
+    <!-- Template Picker -->
+    <div role="group" aria-label="Resume template" class="inline-flex items-center p-xs rounded bg-light-surface-muted dark:bg-dark-surface-muted border border-light-outline dark:border-dark-outline gap-xs">
+      {% for tpl in ['classic', 'modern', 'minimal'] %}
+      <button type="button" data-template="{{ tpl }}" aria-pressed="{{ 'true' if resume.template_name == tpl else 'false' }}" class="template-btn px-md py-xs rounded font-label text-label-md capitalize transition-colors {{ 'bg-light-surface-card dark:bg-dark-surface-card text-primary shadow-sm' if resume.template_name == tpl else 'text-light-on-surface-muted dark:text-dark-on-surface-muted' }}">
+        {{ tpl }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <button id="save-resume-btn" type="button" class="inline-flex items-center gap-sm px-lg py-sm min-h-[40px] rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+      <i class="bi bi-save" aria-hidden="true"></i>
+      <span>Save</span>
+    </button>
+
+    <a id="download-pdf-link" href="{{ url_for('resume.download_pdf', resume_id=resume.id) }}" class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+      <i class="bi bi-file-earmark-pdf text-body-md" aria-hidden="true"></i>
+      <span>Download PDF</span>
+    </a>
+  </div>
+</section>
+
+<!-- Split Workspace: Stepper Form (Left) + Live A4 Preview (Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+  <!-- Left: Stepper Form -->
+  <section aria-label="Resume editor form" class="lg:col-span-6 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-xl">
+    <!-- Stepper Tabs -->
+    <nav aria-label="Resume sections" class="grid grid-cols-5 gap-xs p-xs rounded bg-light-surface-muted dark:bg-dark-surface-muted">
+      <button type="button" data-step="0" aria-current="step" class="step-tab py-sm px-xs rounded bg-light-surface-card dark:bg-dark-surface-card text-primary shadow-sm font-caption text-caption-sm tabular-nums">1. Personal</button>
+      <button type="button" data-step="1" class="step-tab py-sm px-xs rounded text-light-on-surface-muted dark:text-dark-on-surface-muted font-caption text-caption-sm tabular-nums">2. Education</button>
+      <button type="button" data-step="2" class="step-tab py-sm px-xs rounded text-light-on-surface-muted dark:text-dark-on-surface-muted font-caption text-caption-sm tabular-nums">3. Skills</button>
+      <button type="button" data-step="3" class="step-tab py-sm px-xs rounded text-light-on-surface-muted dark:text-dark-on-surface-muted font-caption text-caption-sm tabular-nums">4. Projects</button>
+      <button type="button" data-step="4" class="step-tab py-sm px-xs rounded text-light-on-surface-muted dark:text-dark-on-surface-muted font-caption text-caption-sm tabular-nums">5. Certs</button>
+    </nav>
+
+    <!-- STEP 0: Personal Info & Career Objective -->
+    <div data-step-panel="0" class="flex flex-col gap-lg">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Full Name</span>
+          <input id="f-full-name" type="text" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Email</span>
+          <input id="f-email" type="email" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Phone</span>
+          <input id="f-phone" type="text" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Location</span>
+          <input id="f-location" type="text" placeholder="City, Country" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">LinkedIn URL</span>
+          <input id="f-linkedin" type="url" placeholder="https://linkedin.com/in/..." class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">GitHub URL</span>
+          <input id="f-github" type="url" placeholder="https://github.com/..." class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-sm">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <label for="f-objective" class="font-label text-label-md">Career Objective</label>
+          <div class="flex items-center gap-xs">
+            <button id="ai-objective-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded bg-accent-container text-on-accent-container font-caption text-caption-sm hover:opacity-90">
+              <i class="bi bi-stars" aria-hidden="true"></i>
+              <span>Generate with AI</span>
+            </button>
+            <button id="ai-enhance-objective-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded border border-light-outline-strong dark:border-dark-outline-strong font-caption text-caption-sm hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+              <i class="bi bi-magic" aria-hidden="true"></i>
+              <span>Improve</span>
+            </button>
+          </div>
+        </div>
+        <textarea id="f-objective" rows="4" placeholder="Summarize your degree, key skills, and target role..." class="rounded px-md py-sm bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-body text-body-md"></textarea>
+      </div>
+    </div>
+
+    <!-- STEP 1: Education -->
+    <div data-step-panel="1" hidden class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-sm">Education</h2>
+        <button id="add-edu-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">
+          <i class="bi bi-plus-lg"></i><span>Add Education</span>
+        </button>
+      </div>
+      <div id="edu-list" class="flex flex-col gap-md"></div>
+    </div>
+
+    <!-- STEP 2: Skills -->
+    <div data-step-panel="2" hidden class="flex flex-col gap-lg">
+      <h2 class="font-title text-title-sm">Technical &amp; Soft Skills</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-sm">
+        <input id="new-skill-name" type="text" placeholder="Skill name (e.g., Python)" class="sm:col-span-5 rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        <select id="new-skill-cat" class="sm:col-span-3 rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+          <option value="technical">Technical</option>
+          <option value="soft">Soft Skill</option>
+        </select>
+        <select id="new-skill-prof" class="sm:col-span-2 rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate" selected>Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+        <button id="add-resume-skill-btn" type="button" class="sm:col-span-2 rounded bg-primary text-on-primary font-label text-label-md min-h-[40px]">Add</button>
+      </div>
+      <div id="resume-skills-list" class="flex flex-wrap gap-sm"></div>
+    </div>
+
+    <!-- STEP 3: Projects & Internships -->
+    <div data-step-panel="3" hidden class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-sm">Projects</h2>
+        <button id="add-proj-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">
+          <i class="bi bi-plus-lg"></i><span>Add Project</span>
+        </button>
+      </div>
+      <div id="proj-list" class="flex flex-col gap-md"></div>
+
+      <div class="flex flex-col gap-sm pt-md border-t border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between">
+          <label for="f-internships" class="font-label text-label-md">Internships &amp; Experience</label>
+          <button id="ai-enhance-internships-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded border border-light-outline-strong dark:border-dark-outline-strong font-caption text-caption-sm hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+            <i class="bi bi-magic" aria-hidden="true"></i>
+            <span>Improve with AI</span>
+          </button>
+        </div>
+        <textarea id="f-internships" rows="3" placeholder="Role, Company, Duration, and key contributions..." class="rounded px-md py-sm bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong"></textarea>
+      </div>
+    </div>
+
+    <!-- STEP 4: Certifications & Achievements -->
+    <div data-step-panel="4" hidden class="flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-sm">Certifications</h2>
+        <button id="add-cert-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">
+          <i class="bi bi-plus-lg"></i><span>Add Certification</span>
+        </button>
+      </div>
+      <div id="cert-list" class="flex flex-col gap-md"></div>
+
+      <div class="flex flex-col gap-sm pt-md border-t border-light-outline dark:border-dark-outline">
+        <div class="flex items-center justify-between">
+          <label for="f-achievements" class="font-label text-label-md">Achievements &amp; Hackathons</label>
+          <button id="ai-enhance-achievements-btn" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded border border-light-outline-strong dark:border-dark-outline-strong font-caption text-caption-sm hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+            <i class="bi bi-magic" aria-hidden="true"></i>
+            <span>Improve with AI</span>
+          </button>
+        </div>
+        <textarea id="f-achievements" rows="3" placeholder="Awards, coding contest ranks, leadership roles..." class="rounded px-md py-sm bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong"></textarea>
+      </div>
+    </div>
+
+    <!-- AI Suggestion Review Box (Accept / Reject) -->
+    <div id="ai-suggestion-box" hidden class="rounded-md bg-accent-container/60 dark:bg-dark-surface-muted border border-accent p-lg flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-xs font-label text-label-md text-on-accent-container dark:text-accent">
+          <i class="bi bi-stars" aria-hidden="true"></i>
+          <span id="ai-suggestion-title">AI Suggestion</span>
+        </span>
+        <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Review before applying</span>
+      </div>
+      <p id="ai-suggestion-text" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface whitespace-pre-line"></p>
+      <div class="flex items-center gap-sm">
+        <button id="ai-accept-btn" type="button" class="px-lg py-xs rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">Accept</button>
+        <button id="ai-reject-btn" type="button" class="px-lg py-xs rounded border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md">Reject</button>
+      </div>
+    </div>
+
+    <!-- Step Navigation Footer -->
+    <div class="flex items-center justify-between pt-md border-t border-light-outline dark:border-dark-outline">
+      <button id="prev-step-btn" type="button" class="px-lg py-sm rounded border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md">Previous</button>
+      <button id="next-step-btn" type="button" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-md">Next Section</button>
+    </div>
+  </section>
+
+  <!-- Right: Live A4 Preview -->
+  <section aria-label="Live A4 Resume Preview" class="lg:col-span-6 flex flex-col gap-md">
+    <div class="flex items-center justify-between">
+      <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Live A4 Preview</span>
+      <span id="preview-template-label" class="font-caption text-caption-sm text-primary capitalize">{{ resume.template_name }} Template</span>
+    </div>
+    <div id="a4-preview" class="a4-preview-paper template-{{ resume.template_name }}"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.INITIAL_RESUME = {{ resume_json | tojson }};
+  window.USER_TARGET_ROLE = {{ target_role | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/resume_builder.js') }}"></script>
+{% endblock %}

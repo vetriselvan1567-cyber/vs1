@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — AI Career Companion{% endblock %}
+{% block page_title %}Error {{ code }}{% endblock %}
+
+{% block content %}
+<div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-3xl text-center max-w-xl mx-auto my-2xl shadow-sm flex flex-col items-center gap-lg">
+  <span class="inline-flex items-center justify-center w-[56px] h-[56px] rounded-full bg-danger-container text-on-danger-container text-headline-md font-display">
+    {{ code }}
+  </span>
+  <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">{{ title }}</h2>
+  <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">{{ message }}</p>
+  <a href="{{ url_for('dashboard.index') if current_user else url_for('auth.landing') }}" class="inline-flex items-center gap-sm px-xl py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    <span>Return Home</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="min-h-screen flex items-center justify-center p-xl bg-light-surface dark:bg-dark-surface">
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-3xl text-center max-w-lg w-full shadow-sm flex flex-col items-center gap-lg">
+    <span class="inline-flex items-center justify-center w-[56px] h-[56px] rounded-full bg-danger-container text-on-danger-container text-headline-md font-display">
+      {{ code }}
+    </span>
+    <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">{{ title }}</h1>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">{{ message }}</p>
+    <a href="{{ url_for('auth.landing') }}" class="inline-flex items-center gap-sm px-xl py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      <span>Back to Home</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Career Companion{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<section aria-labelledby="welcome-heading" class="flex flex-col md:flex-row md:items-center justify-between gap-lg">
+  <div>
+    <h2 id="welcome-heading" class="font-display text-display-lg text-light-on-surface dark:text-dark-on-surface">
+      Welcome back, {{ user.full_name.split()[0] }}
+    </h2>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs">
+      Target role: <span class="font-label text-primary">{{ user.profile.target_role if user.profile else 'Software Developer' }}</span>
+    </p>
+  </div>
+  <div class="flex flex-wrap items-center gap-sm">
+    <a href="{{ url_for('resume.list_resumes') }}" class="inline-flex items-center gap-sm px-lg py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+      <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
+      <span>Build Resume</span>
+    </a>
+    <a href="{{ url_for('interview.index') }}" class="inline-flex items-center gap-sm px-lg py-sm min-h-[40px] rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+      <i class="bi bi-chat-square-quote" aria-hidden="true"></i>
+      <span>Start Practice</span>
+    </a>
+  </div>
+</section>
+
+<!-- 4 KPI Cards -->
+<section aria-label="Career statistics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-lg">
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-sm">
+    <div class="flex items-center justify-between">
+      <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Resume Status</span>
+      <span class="w-[32px] h-[32px] rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center"><i class="bi bi-file-earmark-text"></i></span>
+    </div>
+    <div class="font-display text-headline-md tabular-nums">{{ resume_completion }}%</div>
+    <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">
+      {{ resumes|length }} resume(s) saved
+    </p>
+  </div>
+
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-sm">
+    <div class="flex items-center justify-between">
+      <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Skill Match</span>
+      <span class="w-[32px] h-[32px] rounded bg-accent-container text-on-accent-container inline-flex items-center justify-center"><i class="bi bi-bullseye"></i></span>
+    </div>
+    <div class="font-display text-headline-md tabular-nums text-accent">{{ latest_match }}%</div>
+    <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">
+      {{ latest_analysis.role_title if latest_analysis else 'No analysis run yet' }}
+    </p>
+  </div>
+
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-sm">
+    <div class="flex items-center justify-between">
+      <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Interview Score</span>
+      <span class="w-[32px] h-[32px] rounded bg-success-container text-on-success-container inline-flex items-center justify-center"><i class="bi bi-award"></i></span>
+    </div>
+    <div class="font-display text-headline-md tabular-nums text-success">{{ avg_interview_score }} / 10</div>
+    <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      {{ completed_sessions_count }} completed session(s)
+    </p>
+  </div>
+
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-sm">
+    <div class="flex items-center justify-between">
+      <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Career Progress</span>
+      <span class="w-[32px] h-[32px] rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center"><i class="bi bi-graph-up-arrow"></i></span>
+    </div>
+    <div class="font-display text-headline-md tabular-nums text-primary">{{ career_progress }}%</div>
+    <div class="w-full h-2 rounded-full bg-light-surface-muted dark:bg-dark-surface-muted overflow-hidden mt-xs">
+      <div class="h-full bg-primary rounded-full" style="width: {{ career_progress }}%"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Charts & Quick Navigation -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+  <!-- Interview Score Trend Chart -->
+  <section class="lg:col-span-7 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+    <div class="flex items-center justify-between">
+      <h3 class="font-title text-title-sm">Interview Performance Trend</h3>
+      <a href="{{ url_for('interview.index') }}" class="font-caption text-caption-sm text-primary hover:underline">View all</a>
+    </div>
+    {% if score_trend_values %}
+    <div class="h-[220px]">
+      <canvas id="dashTrendChart"></canvas>
+    </div>
+    {% else %}
+    <div class="h-[220px] flex flex-col items-center justify-center text-center gap-sm bg-light-surface dark:bg-dark-surface rounded">
+      <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">No completed interviews yet.</p>
+      <a href="{{ url_for('interview.index') }}" class="px-md py-xs rounded bg-primary text-on-primary font-label text-label-md">Start First Session</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Quick Navigation -->
+  <section class="lg:col-span-5 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+    <h3 class="font-title text-title-sm">Quick Navigation</h3>
+    <div class="flex flex-col gap-sm">
+      <a href="{{ url_for('resume.list_resumes') }}" class="p-md rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-primary flex items-center justify-between transition-colors">
+        <div class="flex items-center gap-md">
+          <i class="bi bi-file-earmark-text text-primary text-title-sm"></i>
+          <div>
+            <p class="font-label text-label-md">AI Resume Builder</p>
+            <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Edit templates &amp; export PDF</p>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right text-light-on-surface-muted"></i>
+      </a>
+
+      <a href="{{ url_for('skill_gap.index') }}" class="p-md rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-primary flex items-center justify-between transition-colors">
+        <div class="flex items-center gap-md">
+          <i class="bi bi-bullseye text-accent text-title-sm"></i>
+          <div>
+            <p class="font-label text-label-md">Skill Gap Analyzer</p>
+            <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Compare skills &amp; get 4-week roadmap</p>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right text-light-on-surface-muted"></i>
+      </a>
+
+      <a href="{{ url_for('interview.index') }}" class="p-md rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-primary flex items-center justify-between transition-colors">
+        <div class="flex items-center gap-md">
+          <i class="bi bi-chat-square-quote text-success text-title-sm"></i>
+          <div>
+            <p class="font-label text-label-md">Interview Prep</p>
+            <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Practice Q&amp;A with AI scoring</p>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right text-light-on-surface-muted"></i>
+      </a>
+
+      <a href="{{ url_for('profile.index') }}" class="p-md rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline hover:border-primary flex items-center justify-between transition-colors">
+        <div class="flex items-center gap-md">
+          <i class="bi bi-person-circle text-primary text-title-sm"></i>
+          <div>
+            <p class="font-label text-label-md">Profile &amp; Settings</p>
+            <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Update target role &amp; password</p>
+          </div>
+        </div>
+        <i class="bi bi-chevron-right text-light-on-surface-muted"></i>
+      </a>
+    </div>
+  </section>
+</div>
+
+<!-- Recent Activities -->
+<section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+  <h3 class="font-title text-title-sm">Recent Activities</h3>
+  {% if recent_activities %}
+  <ul class="divide-y divide-light-outline dark:divide-dark-outline">
+    {% for act in recent_activities %}
+    <li class="py-md flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md min-w-0">
+        <span class="w-[32px] h-[32px] rounded-full bg-light-surface-muted dark:bg-dark-surface-muted inline-flex items-center justify-center shrink-0 text-primary">
+          <i class="bi {{ 'bi-file-earmark-text' if act.activity_type == 'resume' else ('bi-bullseye' if act.activity_type == 'skill_gap' else ('bi-chat-square-quote' if act.activity_type == 'interview' else 'bi-person')) }}"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="font-label text-label-md truncate">{{ act.title }}</p>
+          {% if act.description %}
+          <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">{{ act.description }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums whitespace-nowrap">
+        {{ act.created_at.strftime('%b %d, %H:%M') }}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">No recent activity yet. Start by building a resume or running a skill analysis.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const ctx = document.getElementById("dashTrendChart");
+  const labels = {{ score_trend_labels | tojson }};
+  const values = {{ score_trend_values | tojson }};
+  if (ctx && values.length > 0) {
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "Interview Score (/10)",
+          data: values,
+          borderColor: "#4F46E5",
+          backgroundColor: "rgba(79, 70, 229, 0.12)",
+          tension: 0.3,
+          fill: true,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { min: 0, max: 10 } },
+      },
+    });
+  }
+});
+</script>
+{% endblock %}

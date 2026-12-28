@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap Analyzer — AI Career Companion{% endblock %}
+{% block page_title %}Skill Gap Analyzer{% endblock %}
+
+{% block content %}
+<!-- Role Selector & Entered Skills Card -->
+<section aria-labelledby="role-selector-heading" class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-lg">
+  <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-lg">
+    <div class="flex-1 max-w-md flex flex-col gap-xs">
+      <label for="target-role-select" id="role-selector-heading" class="font-label text-label-md">Target Job Role</label>
+      <select id="target-role-select" class="w-full rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20">
+        {% for r in roles %}
+        <option value="{{ r.id }}" {{ 'selected' if (latest_analysis and latest_analysis.job_role_id == r.id) or (not latest_analysis and loop.first) else '' }}>
+          {{ r.title }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-sm">
+      <label for="new-skill-input" class="sr-only">Add skill</label>
+      <input id="new-skill-input" type="text" placeholder="Add skill (e.g., Python, Docker)" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20">
+      <select id="new-skill-level" aria-label="Skill proficiency level" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md">
+        <option value="Beginner">Beginner</option>
+        <option value="Intermediate" selected>Intermediate</option>
+        <option value="Advanced">Advanced</option>
+      </select>
+      <button id="add-skill-btn" type="button" class="px-lg py-sm min-h-[40px] rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+        Add
+      </button>
+      <button id="analyze-btn" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+        <i class="bi bi-bullseye text-body-md" aria-hidden="true"></i>
+        <span>Analyze Match</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Skill Chips -->
+  <div class="flex flex-col gap-sm">
+    <span id="skills-count-label" class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Your current skills (0)</span>
+    <div id="skill-chips" class="flex flex-wrap gap-sm"></div>
+  </div>
+</section>
+
+<!-- Results Area -->
+<div id="analysis-results" class="flex flex-col gap-xl" {% if not latest_analysis %}hidden{% endif %}>
+  <!-- Top Metrics + Chart -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+    <section class="lg:col-span-4 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col justify-between gap-lg">
+      <div>
+        <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Weighted Role Match</span>
+        <h2 id="res-role-title" class="font-title text-title-sm mt-xs">{{ latest_analysis.role_title if latest_analysis else '' }}</h2>
+      </div>
+      <div class="flex items-baseline gap-sm">
+        <span id="res-match-pct" class="font-display text-[44px] leading-none text-primary tabular-nums">{{ latest_analysis.match_percentage|round(1) if latest_analysis else 0 }}%</span>
+        <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">weighted score</span>
+      </div>
+      <div class="w-full h-3 rounded-full bg-light-surface-muted dark:bg-dark-surface-muted overflow-hidden">
+        <div id="res-match-bar" class="h-full bg-primary rounded-full transition-all" style="width: {{ latest_analysis.match_percentage if latest_analysis else 0 }}%"></div>
+      </div>
+      <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        Calculated transparently from weighted job requirements and your proficiency levels.
+      </p>
+    </section>
+
+    <section class="lg:col-span-8 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-title text-title-sm">Skill Coverage Breakdown</h2>
+        <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Matched vs. Improvement vs. Missing</span>
+      </div>
+      <div class="h-[220px]">
+        <canvas id="skillGapChart"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <!-- 3-Column Skill Comparison -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-xl">
+    <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+      <h3 class="font-title text-title-sm flex items-center gap-xs text-success">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span>Matched Skills</span>
+      </h3>
+      <ul id="list-matched" class="flex flex-col gap-sm font-label text-label-md"></ul>
+    </section>
+
+    <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+      <h3 class="font-title text-title-sm flex items-center gap-xs text-warning">
+        <i class="bi bi-arrow-up-circle-fill" aria-hidden="true"></i>
+        <span>Needs Improvement</span>
+      </h3>
+      <ul id="list-improvement" class="flex flex-col gap-sm font-label text-label-md"></ul>
+    </section>
+
+    <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+      <h3 class="font-title text-title-sm flex items-center gap-xs text-danger">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        <span>Missing Skills</span>
+      </h3>
+      <ul id="list-missing" class="flex flex-col gap-sm font-label text-label-md"></ul>
+    </section>
+  </div>
+
+  <!-- Strengths & Recommendations -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-xl">
+    <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+      <h3 class="font-title text-title-sm">Strengths Analysis</h3>
+      <ul id="list-strengths" class="list-disc pl-lg flex flex-col gap-sm font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted"></ul>
+    </section>
+
+    <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+      <h3 class="font-title text-title-sm">Learning Recommendations</h3>
+      <ul id="list-recommendations" class="list-disc pl-lg flex flex-col gap-sm font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted"></ul>
+    </section>
+  </div>
+
+  <!-- Personalized 4-Week Learning Roadmap -->
+  <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-lg">
+    <div class="flex items-center justify-between">
+      <h3 class="font-headline text-headline-md">Personalized Learning Roadmap</h3>
+      <span class="px-sm py-xs rounded-full bg-accent-container text-on-accent-container font-caption text-caption-sm">4-Week Plan</span>
+    </div>
+    <div id="roadmap-grid" class="grid grid-cols-1 md:grid-cols-2 gap-lg"></div>
+  </section>
+</div>
+
+<!-- Empty State when no analysis yet -->
+<section id="analysis-empty" {% if latest_analysis %}hidden{% endif %} class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-dashed border-light-outline-strong dark:border-dark-outline-strong p-3xl text-center flex flex-col items-center gap-md">
+  <span class="w-[52px] h-[52px] rounded-full bg-accent-container text-on-accent-container inline-flex items-center justify-center text-headline-md">
+    <i class="bi bi-bullseye" aria-hidden="true"></i>
+  </span>
+  <h2 class="font-title text-title-sm">Ready to measure your skill match</h2>
+  <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-md">
+    Select your target job role, add your current skills above, and click "Analyze Match" to see your weighted score and personalized roadmap.
+  </p>
+</section>
+
+<!-- Saved Analysis History -->
+{% if history %}
+<section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+  <h3 class="font-title text-title-sm">Recent Skill Analyses</h3>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="border-b border-light-outline dark:border-dark-outline font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          <th class="py-sm pr-md">Role</th>
+          <th class="py-sm pr-md">Match %</th>
+          <th class="py-sm pr-md">Date</th>
+          <th class="py-sm text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-light-outline dark:divide-dark-outline font-label text-label-md">
+        {% for h in history %}
+        <tr>
+          <td class="py-md pr-md">{{ h.role_title }}</td>
+          <td class="py-md pr-md tabular-nums text-primary">{{ h.match_percentage|round(1) }}%</td>
+          <td class="py-md pr-md font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">{{ h.created_at.strftime('%b %d, %Y %H:%M') }}</td>
+          <td class="py-md text-right flex justify-end gap-sm">
+            <button type="button" data-load-analysis="{{ h.id }}" class="px-md py-xs rounded border border-light-outline-strong dark:border-dark-outline-strong text-caption-sm hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">View</button>
+            <form method="POST" action="{{ url_for('skill_gap.delete_history_item', analysis_id=h.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="px-md py-xs rounded text-danger text-caption-sm hover:bg-danger-container/50">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.DEFAULT_SKILLS = {{ default_skills | tojson }};
+  window.LATEST_ANALYSIS = {% if latest_analysis %}{
+    id: {{ latest_analysis.id }},
+    role_title: {{ latest_analysis.role_title | tojson }},
+    match_percentage: {{ latest_analysis.match_percentage }},
+    matched: {{ latest_analysis.matched_skills | tojson }},
+    improvement: {{ latest_analysis.improvement_skills | tojson }},
+    missing: {{ latest_analysis.missing_skills | tojson }},
+    strengths: {{ latest_analysis.strengths | tojson }},
+    recommendations: {{ latest_analysis.recommendations | tojson }},
+    roadmap: {{ latest_analysis.roadmap | tojson }}
+  }{% else %}null{% endif %};
+</script>
+<script src="{{ url_for('static', filename='js/skill_gap.js') }}"></script>
+{% endblock %}

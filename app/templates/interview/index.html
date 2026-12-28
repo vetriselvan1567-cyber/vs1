@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block title %}Interview Prep — AI Career Companion{% endblock %}
+{% block page_title %}Interview Prep{% endblock %}
+
+{% block content %}
+<!-- Stage Switcher Tabs -->
+<nav aria-label="Interview preparation stages" class="inline-flex flex-wrap items-center gap-xs p-xs rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline w-fit shadow-sm">
+  <button type="button" data-stage="setup" aria-current="page" class="stage-tab inline-flex items-center gap-xs px-lg py-sm rounded bg-primary-container text-on-primary-container font-label text-label-md">
+    <i class="bi bi-sliders" aria-hidden="true"></i><span>1. Setup</span>
+  </button>
+  <button type="button" data-stage="session" class="stage-tab inline-flex items-center gap-xs px-lg py-sm rounded font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+    <i class="bi bi-chat-left-text" aria-hidden="true"></i><span>2. Active Session</span>
+  </button>
+  <button type="button" data-stage="feedback" class="stage-tab inline-flex items-center gap-xs px-lg py-sm rounded font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+    <i class="bi bi-award" aria-hidden="true"></i><span>3. AI Feedback</span>
+  </button>
+  <button type="button" data-stage="history" class="stage-tab inline-flex items-center gap-xs px-lg py-sm rounded font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+    <i class="bi bi-clock-history" aria-hidden="true"></i><span>4. History &amp; Trend</span>
+  </button>
+</nav>
+
+<!-- STAGE 1: SETUP -->
+<section data-stage-panel="setup" class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl lg:p-2xl shadow-sm flex flex-col gap-xl max-w-3xl">
+  <header class="flex flex-col gap-xs">
+    <h2 class="font-headline text-headline-md">Configure Practice Session</h2>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      Choose your target role, interview category, and difficulty. Questions are generated locally by Ollama.
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+    <label class="flex flex-col gap-xs">
+      <span class="font-label text-label-md">Target Role</span>
+      <select id="iv-role" class="w-full rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        {% for r in roles %}
+        <option value="{{ r.title }}">{{ r.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="flex flex-col gap-xs">
+      <span class="font-label text-label-md">Category</span>
+      <select id="iv-category" class="w-full rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        <option value="Technical">Technical</option>
+        <option value="HR">HR &amp; Behavioral</option>
+        <option value="Programming">Programming &amp; Logic</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+    <div class="flex flex-col gap-sm">
+      <span class="font-label text-label-md">Difficulty</span>
+      <div class="grid grid-cols-3 gap-sm">
+        <button type="button" data-diff="Easy" class="diff-btn py-sm px-md rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md">Easy</button>
+        <button type="button" data-diff="Medium" aria-pressed="true" class="diff-btn py-sm px-md rounded border-2 border-primary bg-primary-container text-on-primary-container font-label text-label-md">Medium</button>
+        <button type="button" data-diff="Hard" class="diff-btn py-sm px-md rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md">Hard</button>
+      </div>
+    </div>
+
+    <label class="flex flex-col gap-sm">
+      <span class="font-label text-label-md">Number of Questions</span>
+      <select id="iv-count" class="w-full rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        <option value="3">3 Questions (Quick)</option>
+        <option value="5" selected>5 Questions (Standard)</option>
+        <option value="7">7 Questions (Deep)</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="flex items-center gap-md">
+    <button id="start-interview-btn" type="button" class="inline-flex items-center gap-sm px-xl py-md min-h-[44px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+      <i class="bi bi-play-fill" aria-hidden="true"></i>
+      <span>Generate Questions &amp; Start</span>
+    </button>
+  </div>
+</section>
+
+<!-- STAGE 2: ACTIVE SESSION (One Question at a Time) -->
+<section data-stage-panel="session" hidden class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl lg:p-2xl shadow-sm flex flex-col gap-xl max-w-4xl">
+  <div id="session-empty" class="text-center py-2xl flex flex-col items-center gap-md">
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      No active session selected. Start a new practice session in Setup or resume one from History.
+    </p>
+    <button type="button" onclick="document.querySelector('[data-stage=setup]').click()" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-md">Go to Setup</button>
+  </div>
+
+  <div id="session-active" hidden class="flex flex-col gap-xl">
+    <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-light-outline dark:border-dark-outline">
+      <div>
+        <span id="iv-session-meta" class="font-caption text-caption-sm text-primary uppercase"></span>
+        <h2 id="iv-q-progress" class="font-title text-title-sm tabular-nums mt-xs">Question 1 of 5</h2>
+      </div>
+      <span id="iv-topic-hint" class="px-md py-xs rounded-full bg-accent-container text-on-accent-container font-caption text-caption-sm"></span>
+    </div>
+
+    <div class="p-lg rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+      <p id="iv-question-text" class="font-headline text-[20px] leading-[28px] text-light-on-surface dark:text-dark-on-surface"></p>
+    </div>
+
+    <label class="flex flex-col gap-xs">
+      <span class="font-label text-label-md">Your Answer</span>
+      <textarea id="iv-answer-input" rows="6" placeholder="Write a structured, clear answer..." class="rounded px-md py-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
+    </label>
+
+    <div class="flex flex-wrap items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <button id="iv-prev-q" type="button" class="px-lg py-sm min-h-[40px] rounded border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md">Previous</button>
+        <button id="iv-next-q" type="button" class="px-lg py-sm min-h-[40px] rounded border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md">Next</button>
+      </div>
+      <button id="iv-submit-answer-btn" type="button" class="inline-flex items-center gap-sm px-xl py-sm min-h-[42px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+        <i class="bi bi-send-fill" aria-hidden="true"></i>
+        <span>Submit for AI Evaluation</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 3: AI FEEDBACK -->
+<section data-stage-panel="feedback" hidden class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl lg:p-2xl shadow-sm flex flex-col gap-xl max-w-4xl">
+  <div id="feedback-empty" class="text-center py-2xl">
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      Submit an answer in Active Session to see your AI score, strengths, improvements, and model answer.
+    </p>
+  </div>
+
+  <div id="feedback-content" hidden class="flex flex-col gap-xl">
+    <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-light-outline dark:border-dark-outline">
+      <div>
+        <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Evaluation Result</span>
+        <h2 id="fb-question-title" class="font-title text-title-sm mt-xs"></h2>
+      </div>
+      <div class="flex items-center gap-sm px-lg py-sm rounded-md bg-primary-container text-on-primary-container">
+        <span class="font-caption text-caption-sm">Score:</span>
+        <span id="fb-score" class="font-display text-headline-md tabular-nums">0.0 / 10</span>
+      </div>
+    </div>
+
+    <div class="p-lg rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline">
+      <h3 class="font-label text-label-md mb-xs">Overall Feedback</h3>
+      <p id="fb-summary" class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted"></p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+      <div class="p-lg rounded bg-success-container/40 border border-success/30 flex flex-col gap-sm">
+        <h3 class="font-title text-title-sm text-success flex items-center gap-xs"><i class="bi bi-check-circle-fill"></i> Strengths</h3>
+        <ul id="fb-strengths" class="list-disc pl-lg flex flex-col gap-xs font-body text-body-md"></ul>
+      </div>
+      <div class="p-lg rounded bg-warning-container/40 border border-warning/30 flex flex-col gap-sm">
+        <h3 class="font-title text-title-sm text-warning flex items-center gap-xs"><i class="bi bi-lightbulb-fill"></i> Suggested Improvements</h3>
+        <ul id="fb-improvements" class="list-disc pl-lg flex flex-col gap-xs font-body text-body-md"></ul>
+      </div>
+    </div>
+
+    <div class="p-lg rounded bg-accent-container/40 border border-accent/30 flex flex-col gap-sm">
+      <h3 class="font-title text-title-sm text-on-accent-container dark:text-accent">Suggested Model Answer</h3>
+      <p id="fb-sample-answer" class="font-body text-body-md whitespace-pre-line"></p>
+    </div>
+
+    <div class="flex justify-end">
+      <button id="fb-continue-btn" type="button" class="px-xl py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md">
+        Continue to Next Question
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- STAGE 4: HISTORY & TREND -->
+<section data-stage-panel="history" hidden class="flex flex-col gap-xl">
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+    <h2 class="font-title text-title-sm">Interview Score Trend</h2>
+    {% if trend_scores %}
+    <div class="h-[220px]">
+      <canvas id="interviewTrendChart"></canvas>
+    </div>
+    {% else %}
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Complete an interview session to see your score trend chart.</p>
+    {% endif %}
+  </div>
+
+  <div class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-md">
+    <h2 class="font-title text-title-sm">Past Sessions</h2>
+    {% if sessions %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-light-outline dark:border-dark-outline font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            <th class="py-sm pr-md">Role</th>
+            <th class="py-sm pr-md">Category</th>
+            <th class="py-sm pr-md">Difficulty</th>
+            <th class="py-sm pr-md">Progress</th>
+            <th class="py-sm pr-md">Avg Score</th>
+            <th class="py-sm text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline dark:divide-dark-outline font-label text-label-md">
+          {% for s in sessions %}
+          <tr>
+            <td class="py-md pr-md">{{ s.job_role }}</td>
+            <td class="py-md pr-md">{{ s.category }}</td>
+            <td class="py-md pr-md">{{ s.difficulty }}</td>
+            <td class="py-md pr-md tabular-nums">{{ s.answered_count }} / {{ s.total_questions }}</td>
+            <td class="py-md pr-md tabular-nums text-primary">{{ (s.average_score|string + ' / 10') if s.average_score is not none else 'Pending' }}</td>
+            <td class="py-md text-right flex justify-end gap-sm">
+              <button type="button" data-open-session="{{ s.id }}" class="px-md py-xs rounded border border-light-outline-strong dark:border-dark-outline-strong text-caption-sm hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">Open</button>
+              <form method="POST" action="{{ url_for('interview.delete_session', session_id=s.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="px-md py-xs rounded text-danger text-caption-sm hover:bg-danger-container/50">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">No interview sessions yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.INTERVIEW_TREND_LABELS = {{ trend_labels | tojson }};
+  window.INTERVIEW_TREND_SCORES = {{ trend_scores | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/interview.js') }}"></script>
+{% endblock %}

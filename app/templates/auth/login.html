@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create Account' if mode == 'register' else 'Sign In' }} — AI Career Companion{% endblock %}
+
+{% block public_content %}
+<div class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface">
+  <!-- Minimal Top Bar -->
+  <header class="h-[64px] px-xl flex items-center justify-between border-b border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card">
+    <a href="{{ url_for('auth.landing') }}" class="flex items-center gap-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded bg-primary text-on-primary">
+        <i class="bi bi-compass-fill text-title-sm" aria-hidden="true"></i>
+      </span>
+      <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">AI Career Companion</span>
+    </a>
+    <button id="theme-toggle" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-[40px] h-[40px] rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+      <i class="bi bi-moon-stars text-body-md" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <main id="main-content" class="flex-1 flex items-center justify-center p-lg lg:p-2xl">
+    <div class="w-full max-w-[460px] rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl lg:p-2xl shadow-sm flex flex-col gap-xl">
+      <!-- Mode Switcher Tabs -->
+      <div class="grid grid-cols-2 gap-xs p-xs rounded bg-light-surface-muted dark:bg-dark-surface-muted">
+        <a href="{{ url_for('auth.login') }}" class="text-center py-sm rounded font-label text-label-md transition-colors {{ 'bg-light-surface-card dark:bg-dark-surface-card text-primary shadow-sm' if mode != 'register' else 'text-light-on-surface-muted dark:text-dark-on-surface-muted' }}">
+          Sign In
+        </a>
+        <a href="{{ url_for('auth.register') }}" class="text-center py-sm rounded font-label text-label-md transition-colors {{ 'bg-light-surface-card dark:bg-dark-surface-card text-primary shadow-sm' if mode == 'register' else 'text-light-on-surface-muted dark:text-dark-on-surface-muted' }}">
+          Create Account
+        </a>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            {% set alert_cls = {
+              'success': 'bg-success-container text-on-success-container border-success/30',
+              'danger': 'bg-danger-container text-on-danger-container border-danger/30',
+              'warning': 'bg-warning-container text-on-warning-container border-warning/30',
+              'info': 'bg-primary-container text-on-primary-container border-primary/30'
+            }.get(category, 'bg-primary-container text-on-primary-container border-primary/30') %}
+            <div role="alert" class="px-md py-sm rounded border font-label text-label-md {{ alert_cls }}">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if mode == 'register' %}
+      <form method="POST" action="{{ url_for('auth.register') }}" class="flex flex-col gap-lg">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Create your account</h1>
+          <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Start building resumes and practicing interviews locally.</p>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Full Name</span>
+          <input type="text" name="full_name" required value="{{ full_name or '' }}" placeholder="e.g., Ananya Sharma" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Email Address</span>
+          <input type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Target Role</span>
+          <select name="target_role" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <option value="Backend Python Developer">Backend Python Developer</option>
+            <option value="Full Stack Web Developer">Full Stack Web Developer</option>
+            <option value="Data Analyst">Data Analyst</option>
+            <option value="Junior ML Engineer">Junior ML Engineer</option>
+            <option value="Software Engineer (Fresher)">Software Engineer (Fresher)</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Password</span>
+          <input type="password" name="password" required minlength="8" placeholder="Min. 8 chars, include letter &amp; number" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Confirm Password</span>
+          <input type="password" name="confirm_password" required minlength="8" placeholder="Re-enter password" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <button type="submit" class="w-full py-sm px-lg min-h-[44px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-opacity">
+          Create Account
+        </button>
+      </form>
+      {% else %}
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" class="flex flex-col gap-lg">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Welcome back</h1>
+          <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Sign in to access your resumes, skill analyses, and interviews.</p>
+        </div>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Email Address</span>
+          <input type="email" name="email" required value="{{ email or '' }}" placeholder="you@example.com" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Password</span>
+          <input type="password" name="password" required placeholder="Enter your password" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong text-light-on-surface dark:text-dark-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20">
+        </label>
+
+        <label class="inline-flex items-center gap-sm cursor-pointer">
+          <input type="checkbox" name="remember" class="rounded border-light-outline-strong text-primary focus:ring-primary">
+          <span class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted">Keep me signed in for 7 days</span>
+        </label>
+
+        <button type="submit" class="w-full py-sm px-lg min-h-[44px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-opacity">
+          Sign In
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% endblock %}

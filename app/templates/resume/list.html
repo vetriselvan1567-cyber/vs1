@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}My Resumes — AI Career Companion{% endblock %}
+{% block page_title %}My Resumes{% endblock %}
+
+{% block content %}
+<!-- Header & Create Form -->
+<section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-lg">
+  <div>
+    <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Your Resumes</h2>
+    <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+      Create tailored resumes, switch between Classic, Modern, and Minimal templates, and export A4 PDFs.
+    </p>
+  </div>
+
+  <form method="POST" action="{{ url_for('resume.create_resume') }}" class="flex flex-wrap items-center gap-sm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="new-resume-title" class="sr-only">New resume title</label>
+    <input id="new-resume-title" type="text" name="title" placeholder="e.g., Backend Engineer Resume" required class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20">
+    <select name="template_name" aria-label="Template" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md">
+      <option value="modern">Modern</option>
+      <option value="classic">Classic</option>
+      <option value="minimal">Minimal</option>
+    </select>
+    <button type="submit" class="inline-flex items-center gap-sm px-lg py-sm min-h-[40px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      <span>New Resume</span>
+    </button>
+  </form>
+</section>
+
+{% if resumes %}
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-xl">
+  {% for r in resumes %}
+  <article class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col justify-between gap-lg hover:-translate-y-0.5 transition-transform">
+    <div class="flex flex-col gap-md">
+      <div class="flex items-start justify-between gap-sm">
+        <span class="px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-caption text-caption-sm capitalize">
+          {{ r.template_name }} Template
+        </span>
+        <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+          {{ r.updated_at.strftime('%b %d, %Y') if r.updated_at else '' }}
+        </span>
+      </div>
+
+      <div>
+        <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">{{ r.title }}</h3>
+        <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted mt-xs">
+          {{ r.full_name or 'No name set' }} · {{ r.skills|length }} skills · {{ r.projects|length }} projects
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <div class="flex justify-between font-caption text-caption-sm">
+          <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">Completion</span>
+          <span class="font-label tabular-nums">{{ r.completion_percentage }}%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-light-surface-muted dark:bg-dark-surface-muted overflow-hidden">
+          <div class="h-full bg-primary rounded-full" style="width: {{ r.completion_percentage }}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-sm pt-md border-t border-light-outline dark:border-dark-outline">
+      <a href="{{ url_for('resume.edit_resume', resume_id=r.id) }}" class="flex-1 inline-flex items-center justify-center gap-xs px-md py-sm min-h-[38px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+        <span>Edit</span>
+      </a>
+      <a href="{{ url_for('resume.download_pdf', resume_id=r.id) }}" class="inline-flex items-center justify-center gap-xs px-md py-sm min-h-[38px] rounded border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted" title="Download PDF">
+        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+        <span>PDF</span>
+      </a>
+      <form method="POST" action="{{ url_for('resume.duplicate_resume', resume_id=r.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" title="Duplicate resume" aria-label="Duplicate {{ r.title }}" class="inline-flex items-center justify-center w-[38px] h-[38px] rounded border border-light-outline-strong dark:border-dark-outline-strong hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+          <i class="bi bi-copy" aria-hidden="true"></i>
+        </button>
+      </form>
+      <form method="POST" action="{{ url_for('resume.delete_resume', resume_id=r.id) }}" onsubmit="return confirm('Delete this resume permanently?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" title="Delete resume" aria-label="Delete {{ r.title }}" class="inline-flex items-center justify-center w-[38px] h-[38px] rounded border border-light-outline-strong dark:border-dark-outline-strong text-danger hover:bg-danger-container/50">
+          <i class="bi bi-trash" aria-hidden="true"></i>
+        </button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-dashed border-light-outline-strong dark:border-dark-outline-strong p-3xl text-center flex flex-col items-center gap-md">
+  <span class="w-[52px] h-[52px] rounded-full bg-primary-container text-on-primary-container inline-flex items-center justify-center text-headline-md">
+    <i class="bi bi-file-earmark-plus" aria-hidden="true"></i>
+  </span>
+  <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">No resumes yet</h3>
+  <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-md">
+    Create your first ATS-ready resume using the form above. You can preview templates live and export to PDF anytime.
+  </p>
+</section>
+{% endif %}
+{% endblock %}

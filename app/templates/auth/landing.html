@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}AI Career Companion — Resume Builder, Skill Gap & Interview Prep{% endblock %}
+
+{% block public_content %}
+<div class="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface">
+  <!-- Top Nav -->
+  <header class="sticky top-0 z-20 h-[64px] bg-light-surface-card/95 dark:bg-dark-surface-card/95 backdrop-blur border-b border-light-outline dark:border-dark-outline px-lg lg:px-3xl flex items-center justify-between">
+    <a href="{{ url_for('auth.landing') }}" class="flex items-center gap-sm">
+      <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded bg-primary text-on-primary">
+        <i class="bi bi-compass-fill text-title-sm" aria-hidden="true"></i>
+      </span>
+      <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">AI Career Companion</span>
+    </a>
+
+    <div class="flex items-center gap-md">
+      <button id="theme-toggle" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-[40px] h-[40px] rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+        <i class="bi bi-moon-stars text-body-md" aria-hidden="true"></i>
+      </button>
+      <a href="{{ url_for('auth.login') }}" class="px-lg py-sm min-h-[40px] inline-flex items-center rounded border border-light-outline-strong dark:border-dark-outline-strong font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+        Sign In
+      </a>
+      <a href="{{ url_for('auth.register') }}" class="px-lg py-sm min-h-[40px] inline-flex items-center rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+        Get Started
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main id="main-content" class="flex-1">
+    <section class="max-w-[1200px] mx-auto px-lg lg:px-2xl py-3xl lg:py-4xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+      <div class="lg:col-span-7 flex flex-col gap-xl">
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-accent-container text-on-accent-container font-caption text-caption-sm w-fit">
+          <i class="bi bi-cpu-fill" aria-hidden="true"></i>
+          <span>100% Free &amp; Local AI Powered by Ollama</span>
+        </span>
+        <h1 class="font-display text-display-lg lg:text-[42px] lg:leading-[48px] text-light-on-surface dark:text-dark-on-surface">
+          Launch your tech career with clarity, not guesswork.
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-2xl">
+          Built for college students, fresh graduates, and job seekers. Craft ATS-ready resumes with live A4 preview, measure your exact skill match against target roles, and practice technical &amp; HR interviews with instant local AI feedback.
+        </p>
+        <div class="flex flex-wrap items-center gap-md">
+          <a href="{{ url_for('auth.register') }}" class="inline-flex items-center gap-sm px-xl py-md min-h-[44px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 shadow-sm">
+            <span>Create Free Account</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-sm px-xl py-md min-h-[44px] rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+            <span>Sign In to Workspace</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-lg bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-lg">
+          <div class="flex items-center justify-between border-b border-light-outline dark:border-dark-outline pb-md">
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Career Readiness Snapshot</span>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-caption text-caption-sm">Local Privacy</span>
+          </div>
+          <div class="flex flex-col gap-md">
+            <div class="p-md rounded bg-light-surface-muted dark:bg-dark-surface-muted flex items-center justify-between">
+              <div class="flex items-center gap-md">
+                <span class="w-[36px] h-[36px] rounded bg-primary-container text-on-primary-container inline-flex items-center justify-center"><i class="bi bi-file-earmark-text"></i></span>
+                <div>
+                  <p class="font-label text-label-md">AI Resume Builder</p>
+                  <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Classic, Modern &amp; Minimal PDFs</p>
+                </div>
+              </div>
+              <span class="font-label text-label-md text-primary tabular-nums">A4 Export</span>
+            </div>
+            <div class="p-md rounded bg-light-surface-muted dark:bg-dark-surface-muted flex items-center justify-between">
+              <div class="flex items-center gap-md">
+                <span class="w-[36px] h-[36px] rounded bg-accent-container text-on-accent-container inline-flex items-center justify-center"><i class="bi bi-bullseye"></i></span>
+                <div>
+                  <p class="font-label text-label-md">Skill Gap Analyzer</p>
+                  <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Weighted match &amp; 4-week roadmap</p>
+                </div>
+              </div>
+              <span class="font-label text-label-md text-accent tabular-nums">Chart.js</span>
+            </div>
+            <div class="p-md rounded bg-light-surface-muted dark:bg-dark-surface-muted flex items-center justify-between">
+              <div class="flex items-center gap-md">
+                <span class="w-[36px] h-[36px] rounded bg-success-container text-on-success-container inline-flex items-center justify-center"><i class="bi bi-chat-square-quote"></i></span>
+                <div>
+                  <p class="font-label text-label-md">Interview Prep</p>
+                  <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Scored feedback &amp; model answers</p>
+                </div>
+              </div>
+              <span class="font-label text-label-md text-success tabular-nums">0–10 Scale</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-light-outline dark:border-dark-outline py-xl px-lg text-center font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+    AI Career Companion · Open-Source Flask + SQLite + ReportLab + Local Ollama
+  </footer>
+</div>
+{% endblock %}

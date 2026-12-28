@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" class="{{ 'dark' if user_theme == 'dark' else '' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}AI Career Companion{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#4F46E5',
+            'on-primary': '#FFFFFF',
+            'primary-container': '#E2DFFF',
+            'on-primary-container': '#1D00A5',
+            'accent': '#06B6D4',
+            'on-accent': '#001F26',
+            'accent-container': '#D8F6FF',
+            'on-accent-container': '#003640',
+            'success': '#16A34A',
+            'on-success': '#272727',
+            'success-container': '#DCFCE7',
+            'on-success-container': '#14532D',
+            'warning': '#D97706',
+            'on-warning': '#2A2A2A',
+            'warning-container': '#FEF3C7',
+            'on-warning-container': '#78350F',
+            'danger': '#DC2626',
+            'on-danger': '#FFFFFF',
+            'danger-container': '#FEE2E2',
+            'on-danger-container': '#7F1D1D',
+            'light-surface': '#F8FAFC',
+            'light-on-surface': '#0F172A',
+            'light-surface-card': '#FFFFFF',
+            'light-on-surface-card': '#0F172A',
+            'light-surface-muted': '#F1F5F9',
+            'light-on-surface-muted': '#475569',
+            'light-outline': '#E2E8F0',
+            'light-outline-strong': '#CBD5E1',
+            'dark-surface': '#0B1120',
+            'dark-on-surface': '#E5E7EB',
+            'dark-surface-card': '#111827',
+            'dark-on-surface-card': '#E5E7EB',
+            'dark-surface-muted': '#1E293B',
+            'dark-on-surface-muted': '#9CA3AF',
+            'dark-outline': '#1F2937',
+            'dark-outline-strong': '#374151',
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            '2xl': '32px',
+            '3xl': '48px',
+            '4xl': '64px',
+          },
+          fontFamily: {
+            'display': ['"Inter"', 'sans-serif'],
+            'headline': ['"Inter"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'caption': ['"Inter"', 'sans-serif'],
+          },
+          fontSize: {
+            'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'title-sm': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'caption-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '150ms',
+            'surface-enter': '250ms',
+            'surface-exit': '150ms',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased" data-authenticated="{{ 'true' if current_user else 'false' }}">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-lg focus:left-lg focus:z-50 focus:px-lg focus:py-sm focus:rounded focus:bg-primary focus:text-on-primary font-label text-label-md">
+    Skip to main content
+  </a>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-xl right-xl z-50 flex flex-col gap-sm max-w-md w-full pointer-events-auto"></div>
+
+  {% if current_user %}
+  <!-- Mobile Slide-over Drawer -->
+  <div id="mobile-drawer-backdrop" hidden class="fixed inset-0 z-40 bg-dark-surface/60 lg:hidden"></div>
+  <aside id="mobile-drawer" hidden aria-label="Mobile navigation" class="fixed inset-y-0 left-0 z-50 w-[256px] min-h-screen bg-light-surface-card dark:bg-dark-surface-card border-r border-light-outline dark:border-dark-outline flex flex-col lg:hidden">
+    <div class="h-[64px] px-lg flex items-center justify-between border-b border-light-outline dark:border-dark-outline">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center justify-center w-[32px] h-[32px] rounded bg-primary text-on-primary shrink-0">
+          <i class="bi bi-compass-fill text-body-md" aria-hidden="true"></i>
+        </span>
+        <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Career Companion</span>
+      </div>
+      <button id="drawer-close-btn" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-[36px] h-[36px] rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
+        <i class="bi bi-x-lg text-body-md" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="flex-1 p-lg flex flex-col gap-xs">
+      {% set ep = request.endpoint or '' %}
+      <a href="{{ url_for('dashboard.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep.startswith('dashboard.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+        <i class="bi bi-grid-1x2{{ '-fill' if ep.startswith('dashboard.') else '' }} text-body-md" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('resume.list_resumes') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep.startswith('resume.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+        <i class="bi bi-file-earmark-text{{ '-fill' if ep.startswith('resume.') else '' }} text-body-md" aria-hidden="true"></i>
+        <span>Resume Builder</span>
+      </a>
+      <a href="{{ url_for('skill_gap.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep.startswith('skill_gap.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+        <i class="bi bi-bullseye text-body-md" aria-hidden="true"></i>
+        <span>Skill Gap</span>
+      </a>
+      <a href="{{ url_for('interview.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep.startswith('interview.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+        <i class="bi bi-chat-square-quote{{ '-fill' if ep.startswith('interview.') else '' }} text-body-md" aria-hidden="true"></i>
+        <span>Interview Prep</span>
+      </a>
+      <a href="{{ url_for('profile.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep.startswith('profile.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+        <i class="bi bi-person-circle text-body-md" aria-hidden="true"></i>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
+    <!-- Persistent Desktop Sidebar -->
+    <aside aria-label="Primary navigation" class="hidden lg:flex lg:flex-col lg:w-[256px] lg:shrink-0 min-h-screen bg-light-surface-card dark:bg-dark-surface-card border-r border-light-outline dark:border-dark-outline sticky top-0 h-screen">
+      <div class="h-[64px] px-xl flex items-center gap-md border-b border-light-outline dark:border-dark-outline">
+        <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded bg-primary text-on-primary shrink-0">
+          <i class="bi bi-compass-fill text-title-sm" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col min-w-0">
+          <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface leading-tight truncate">Career Companion</span>
+          <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Local AI Workspace</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-lg flex flex-col gap-xs">
+        {% set ep = request.endpoint or '' %}
+        <a href="{{ url_for('dashboard.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('dashboard.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-grid-1x2{{ '-fill' if ep.startswith('dashboard.') else '' }} text-body-md" aria-hidden="true"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('resume.list_resumes') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('resume.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-file-earmark-text{{ '-fill' if ep.startswith('resume.') else '' }} text-body-md" aria-hidden="true"></i>
+          <span>Resume Builder</span>
+        </a>
+        <a href="{{ url_for('skill_gap.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('skill_gap.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-bullseye text-body-md" aria-hidden="true"></i>
+          <span>Skill Gap</span>
+        </a>
+        <a href="{{ url_for('interview.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('interview.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-chat-square-quote{{ '-fill' if ep.startswith('interview.') else '' }} text-body-md" aria-hidden="true"></i>
+          <span>Interview Prep</span>
+        </a>
+        <a href="{{ url_for('profile.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('profile.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-person-circle text-body-md" aria-hidden="true"></i>
+          <span>Profile</span>
+        </a>
+      </nav>
+
+      <div class="p-lg border-t border-light-outline dark:border-dark-outline">
+        <div class="rounded-md bg-light-surface-muted dark:bg-dark-surface-muted p-md flex flex-col gap-sm">
+          <div class="flex flex-col items-start gap-xs">
+            <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Local AI Engine</span>
+            <span id="ollama-status-badge" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface-muted dark:text-dark-on-surface-muted font-caption text-caption-sm whitespace-nowrap">
+              <i class="bi bi-cpu" aria-hidden="true"></i>
+              <span>Checking Ollama...</span>
+            </span>
+          </div>
+          <p id="ollama-status-model" class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+            Model: {{ ollama_model }} · Localhost
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-[64px] bg-light-surface-card dark:bg-dark-surface-card border-b border-light-outline dark:border-dark-outline px-lg lg:px-xl flex items-center justify-between gap-lg">
+        <div class="flex items-center gap-md">
+          <button id="drawer-open-btn" type="button" aria-label="Open navigation menu" aria-controls="mobile-drawer" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-[40px] h-[40px] rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card text-light-on-surface dark:text-dark-on-surface">
+            <i class="bi bi-list text-title-sm" aria-hidden="true"></i>
+          </button>
+          <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface truncate">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+
+        <div class="flex items-center gap-md">
+          <button id="theme-toggle" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-[40px] h-[40px] rounded bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <i class="bi bi-moon-stars text-body-md" aria-hidden="true"></i>
+          </button>
+
+          <div class="relative">
+            <button id="user-menu-btn" type="button" aria-expanded="false" aria-haspopup="menu" class="inline-flex items-center gap-sm px-sm py-xs min-h-[40px] rounded border border-light-outline dark:border-dark-outline bg-light-surface-card dark:bg-dark-surface-card hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="inline-flex items-center justify-center w-[28px] h-[28px] rounded-full bg-primary text-on-primary font-caption text-caption-sm">{{ current_user.initials }}</span>
+              <span class="hidden sm:inline font-label text-label-md text-light-on-surface dark:text-dark-on-surface">{{ current_user.full_name }}</span>
+              <i class="bi bi-chevron-down text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"></i>
+            </button>
+
+            <div id="user-menu-dropdown" hidden role="menu" class="absolute right-0 mt-sm w-56 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline shadow-lg p-sm z-30">
+              <div class="px-md py-sm border-b border-light-outline dark:border-dark-outline mb-xs">
+                <p class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">{{ current_user.full_name }}</p>
+                <p class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">{{ current_user.email }}</p>
+              </div>
+              <a href="{{ url_for('profile.index') }}" role="menuitem" class="flex items-center gap-sm px-md py-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted font-label text-label-md">
+                <i class="bi bi-person-gear" aria-hidden="true"></i>
+                <span>Profile &amp; Settings</span>
+              </a>
+              <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" role="menuitem" class="w-full flex items-center gap-sm px-md py-sm rounded text-danger hover:bg-danger-container/50 font-label text-label-md text-left">
+                  <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                  <span>Sign Out</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Flash Alerts -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="px-lg lg:px-2xl pt-lg max-w-[1200px] w-full mx-auto flex flex-col gap-sm">
+            {% for category, msg in messages %}
+              {% set alert_cls = {
+                'success': 'bg-success-container text-on-success-container border-success/30',
+                'danger': 'bg-danger-container text-on-danger-container border-danger/30',
+                'warning': 'bg-warning-container text-on-warning-container border-warning/30',
+                'info': 'bg-primary-container text-on-primary-container border-primary/30'
+              }.get(category, 'bg-primary-container text-on-primary-container border-primary/30') %}
+              <div role="alert" class="flex items-center justify-between gap-md px-lg py-md rounded-md border font-label text-label-md {{ alert_cls }}">
+                <span>{{ msg }}</span>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss" class="opacity-70 hover:opacity-100"><i class="bi bi-x-lg"></i></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Main Content -->
+      <main id="main-content" class="flex-1 p-lg lg:p-2xl max-w-[1200px] w-full mx-auto flex flex-col gap-xl">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+    <!-- Public Shell -->
+    {% block public_content %}{% endblock %}
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
