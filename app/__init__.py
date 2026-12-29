@@ -78,6 +78,11 @@ def create_app(config_class=Config) -> Flask:
 
     with app.app_context():
         db.create_all()
+        # Ensure existing SQLite databases have user_profiles.is_completed
+        cols = [row[1] for row in db.session.execute(db.text("PRAGMA table_info(user_profiles)")).fetchall()]
+        if "is_completed" not in cols:
+            db.session.execute(db.text("ALTER TABLE user_profiles ADD COLUMN is_completed BOOLEAN NOT NULL DEFAULT 0"))
+            db.session.commit()
         if not app.config.get("TESTING", False):
             seed_job_roles()
 

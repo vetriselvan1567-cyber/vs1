@@ -202,4 +202,82 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 </script>
+{% if show_profile_modal %}
+<div id="first-login-profile-modal" role="dialog" aria-modal="true" aria-labelledby="first-login-profile-title" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-md overflow-y-auto">
+  <div class="w-full max-w-2xl rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-lg my-auto">
+    <div class="mb-lg">
+      <h2 id="first-login-profile-title" class="font-headline text-headline-md">Complete Your Personal Profile</h2>
+      <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        Set up your profile details once to personalize your dashboard and pre-fill new resumes.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('profile.index') }}" class="flex flex-col gap-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="update_profile">
+      <input type="hidden" name="from_modal" value="1">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Full Name</span>
+          <input type="text" name="full_name" required value="{{ user.full_name }}" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Email (read-only)</span>
+          <input type="email" value="{{ user.email }}" disabled class="rounded px-md py-sm min-h-[40px] bg-light-surface-muted dark:bg-dark-surface-muted border border-light-outline dark:border-dark-outline opacity-75">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Phone</span>
+          <input type="text" name="phone" value="{{ user.profile.phone if user.profile else '' }}" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Location</span>
+          <input type="text" name="location" value="{{ user.profile.location if user.profile else '' }}" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Headline</span>
+          <input type="text" name="headline" value="{{ user.profile.headline if user.profile else '' }}" placeholder="e.g., Final-year B.E. CSE Student" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Target Job Role</span>
+          <select name="target_role" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+            {% for r in profile_roles %}
+            <option value="{{ r.title }}" {{ 'selected' if user.profile and user.profile.target_role == r.title else '' }}>{{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">LinkedIn URL</span>
+          <input type="url" name="linkedin_url" value="{{ user.profile.linkedin_url if user.profile else '' }}" placeholder="https://linkedin.com/in/..." class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">GitHub URL</span>
+          <input type="url" name="github_url" value="{{ user.profile.github_url if user.profile else '' }}" placeholder="https://github.com/..." class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="font-label text-label-md">Portfolio URL</span>
+          <input type="url" name="portfolio_url" value="{{ user.profile.portfolio_url if user.profile else '' }}" placeholder="https://..." class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
+        </label>
+      </div>
+
+      <label class="flex flex-col gap-xs">
+        <span class="font-label text-label-md">Bio</span>
+        <textarea name="bio" rows="3" class="rounded px-md py-sm bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">{{ user.profile.bio if user.profile else '' }}</textarea>
+      </label>
+
+      <div class="flex justify-end pt-sm">
+        <button type="submit" class="px-xl py-sm min-h-[42px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+          Save Profile
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

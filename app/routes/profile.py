@@ -52,10 +52,13 @@ def index():
             return redirect(url_for("profile.index"))
 
         # Update profile details
+        from_modal = request.form.get("from_modal") == "1"
+        redirect_target = url_for("dashboard.index") if from_modal else url_for("profile.index")
+
         full_name = (request.form.get("full_name") or "").strip()
         if len(full_name) < 2:
             flash("Full name must be at least 2 characters.", "danger")
-            return redirect(url_for("profile.index"))
+            return redirect(redirect_target)
 
         linkedin = (request.form.get("linkedin_url") or "").strip()
         github = (request.form.get("github_url") or "").strip()
@@ -64,7 +67,7 @@ def index():
         for label, val in [("LinkedIn URL", linkedin), ("GitHub URL", github), ("Portfolio URL", portfolio)]:
             if not validate_safe_url(val):
                 flash(f"{label} must start with http:// or https://.", "danger")
-                return redirect(url_for("profile.index"))
+                return redirect(redirect_target)
 
         user.full_name = full_name[:150]
         user.profile.phone = (request.form.get("phone") or "").strip()[:40]
@@ -75,11 +78,12 @@ def index():
         user.profile.github_url = github[:255]
         user.profile.portfolio_url = portfolio[:255]
         user.profile.bio = (request.form.get("bio") or "").strip()[:1500]
+        user.profile.is_completed = True
         db.session.commit()
 
         log_activity(user.id, "profile", "Updated profile details", f"Target role: {user.profile.target_role}")
         flash("Profile saved successfully.", "success")
-        return redirect(url_for("profile.index"))
+        return redirect(redirect_target)
 
     return render_template("profile/index.html", user=user, roles=roles)
 

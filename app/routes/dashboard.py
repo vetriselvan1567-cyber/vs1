@@ -1,7 +1,9 @@
 """Dashboard routes."""
 from flask import Blueprint, render_template
+from app.extensions import db
+from app.models.user import UserProfile
 from app.models.resume import Resume
-from app.models.skill_gap import SkillAnalysis
+from app.models.skill_gap import SkillAnalysis, JobRole
 from app.models.interview import InterviewSession
 from app.models.activity import Activity
 from app.services.security import login_required, get_current_user
@@ -13,6 +15,13 @@ dashboard_bp = Blueprint("dashboard", __name__)
 @login_required
 def index():
     user = get_current_user()
+    if user.profile is None:
+        user.profile = UserProfile(user_id=user.id, is_completed=False)
+        db.session.add(user.profile)
+        db.session.commit()
+
+    show_profile_modal = not bool(user.profile.is_completed)
+    profile_roles = JobRole.query.order_by(JobRole.title.asc()).all() if show_profile_modal else []
 
     resumes = Resume.query.filter_by(user_id=user.id).order_by(Resume.updated_at.desc()).all()
     latest_resume = resumes[0] if resumes else None
@@ -62,4 +71,6 @@ def index():
         recent_activities=recent_activities,
         score_trend_labels=score_trend_labels,
         score_trend_values=score_trend_values,
+        show_profile_modal=show_profile_modal,
+        profile_roles=profile_roles,
     )

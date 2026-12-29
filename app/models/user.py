@@ -86,6 +86,7 @@ class UserProfile(db.Model):
     portfolio_url = db.Column(db.String(255), default="", nullable=False)
     bio = db.Column(db.Text, default="", nullable=False)
     theme_preference = db.Column(db.String(20), default="light", nullable=False)
+    is_completed = db.Column(db.Boolean, default=False, nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
     user = db.relationship("User", back_populates="profile")
