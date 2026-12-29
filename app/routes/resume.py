@@ -1,4 +1,5 @@
 """Resume Builder routes: CRUD, duplicate, live save API, AI assistance, and PDF download."""
+from io import BytesIO
 import re
 from flask import (
     Blueprint,
@@ -8,7 +9,7 @@ from flask import (
     url_for,
     flash,
     jsonify,
-    Response,
+    send_file,
     abort,
 )
 from app.extensions import db
@@ -273,10 +274,11 @@ def download_pdf(resume_id: int):
         f"Exported '{resume.title}' as PDF",
         f"Template: {resume.template_name.capitalize()}",
     )
-    return Response(
-        pdf_bytes,
+    return send_file(
+        BytesIO(pdf_bytes),
         mimetype="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{safe_name}.pdf"'},
+        as_attachment=True,
+        download_name=f"{safe_name}.pdf",
     )
 
 
