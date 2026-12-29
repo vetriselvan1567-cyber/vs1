@@ -69,3 +69,57 @@
   color: #111827;
   font-weight: 600;
 }
+
+/* Collapsible Desktop Sidebar */
+#desktop-sidebar {
+  transition: width 220ms ease;
+}
+
+#desktop-sidebar.is-collapsed {
+  width: 72px;
+}
+
+#desktop-sidebar.is-collapsed .sidebar-header {
+  justify-content: center;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+#desktop-sidebar.is-collapsed .sidebar-brand,
+#desktop-sidebar.is-collapsed .sidebar-label,
+#desktop-sidebar.is-collapsed .sidebar-engine-card {
+  display: none;
+}
+
+#desktop-sidebar.is-collapsed .sidebar-nav {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+#desktop-sidebar.is-collapsed .sidebar-link {
+  position: relative;
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+#desktop-sidebar.is-collapsed .sidebar-link:hover::after,
+#desktop-sidebar.is-collapsed .sidebar-link:focus-visible::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  z-index: 40;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+

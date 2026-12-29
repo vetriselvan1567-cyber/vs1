@@ -60,51 +60,64 @@
         <i class="bi bi-chat-square-quote{{ '-fill' if ep.startswith('interview.') else '' }} text-body-md" aria-hidden="true"></i>
         <span>Interview Prep</span>
       </a>
-      <a href="{{ url_for('profile.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep.startswith('profile.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+      <a href="{{ url_for('profile.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep == 'profile.index' else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
         <i class="bi bi-person-circle text-body-md" aria-hidden="true"></i>
         <span>Profile</span>
+      </a>
+      <a href="{{ url_for('profile.security') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md {{ 'bg-primary-container text-on-primary-container' if ep == 'profile.security' else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted' }}">
+        <i class="bi bi-shield-lock{{ '-fill' if ep == 'profile.security' else '' }} text-body-md" aria-hidden="true"></i>
+        <span>Account &amp; Security</span>
       </a>
     </nav>
   </aside>
 
   <div class="min-h-screen flex bg-light-surface dark:bg-dark-surface">
     <!-- Persistent Desktop Sidebar -->
-    <aside aria-label="Primary navigation" class="hidden lg:flex lg:flex-col lg:w-[256px] lg:shrink-0 min-h-screen bg-light-surface-card dark:bg-dark-surface-card border-r border-light-outline dark:border-dark-outline sticky top-0 h-screen">
-      <div class="h-[64px] px-xl flex items-center gap-md border-b border-light-outline dark:border-dark-outline">
-        <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded bg-primary text-on-primary shrink-0">
-          <i class="bi bi-compass-fill text-title-sm" aria-hidden="true"></i>
-        </span>
-        <div class="flex flex-col min-w-0">
-          <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface leading-tight truncate">Career Companion</span>
-          <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Local AI Workspace</span>
+    <aside id="desktop-sidebar" aria-label="Primary navigation" class="hidden lg:flex lg:flex-col lg:w-[256px] lg:shrink-0 min-h-screen bg-light-surface-card dark:bg-dark-surface-card border-r border-light-outline dark:border-dark-outline sticky top-0 h-screen">
+      <div class="sidebar-header h-[64px] px-lg flex items-center justify-between gap-sm border-b border-light-outline dark:border-dark-outline">
+        <div class="sidebar-brand flex items-center gap-md min-w-0">
+          <span class="inline-flex items-center justify-center w-[36px] h-[36px] rounded bg-primary text-on-primary shrink-0">
+            <i class="bi bi-compass-fill text-title-sm" aria-hidden="true"></i>
+          </span>
+          <div class="sidebar-brand-text flex flex-col min-w-0">
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface leading-tight truncate">Career Companion</span>
+            <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Local AI Workspace</span>
+          </div>
         </div>
+        <button id="sidebar-toggle-btn" type="button" aria-label="Toggle sidebar" aria-expanded="true" title="Collapse sidebar" class="inline-flex items-center justify-center w-[36px] h-[36px] rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <i class="bi bi-list text-title-sm" aria-hidden="true"></i>
+        </button>
       </div>
 
-      <nav class="flex-1 p-lg flex flex-col gap-xs">
+      <nav class="sidebar-nav flex-1 p-lg flex flex-col gap-xs">
         {% set ep = request.endpoint or '' %}
-        <a href="{{ url_for('dashboard.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('dashboard.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
-          <i class="bi bi-grid-1x2{{ '-fill' if ep.startswith('dashboard.') else '' }} text-body-md" aria-hidden="true"></i>
-          <span>Dashboard</span>
+        <a href="{{ url_for('dashboard.index') }}" title="Dashboard" data-tooltip="Dashboard" class="sidebar-link flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('dashboard.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-grid-1x2{{ '-fill' if ep.startswith('dashboard.') else '' }} text-body-md shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label">Dashboard</span>
         </a>
-        <a href="{{ url_for('resume.list_resumes') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('resume.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
-          <i class="bi bi-file-earmark-text{{ '-fill' if ep.startswith('resume.') else '' }} text-body-md" aria-hidden="true"></i>
-          <span>Resume Builder</span>
+        <a href="{{ url_for('resume.list_resumes') }}" title="Resume Builder" data-tooltip="Resume Builder" class="sidebar-link flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('resume.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-file-earmark-text{{ '-fill' if ep.startswith('resume.') else '' }} text-body-md shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label">Resume Builder</span>
         </a>
-        <a href="{{ url_for('skill_gap.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('skill_gap.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
-          <i class="bi bi-bullseye text-body-md" aria-hidden="true"></i>
-          <span>Skill Gap</span>
+        <a href="{{ url_for('skill_gap.index') }}" title="Skill Gap" data-tooltip="Skill Gap" class="sidebar-link flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('skill_gap.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-bullseye text-body-md shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label">Skill Gap</span>
         </a>
-        <a href="{{ url_for('interview.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('interview.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
-          <i class="bi bi-chat-square-quote{{ '-fill' if ep.startswith('interview.') else '' }} text-body-md" aria-hidden="true"></i>
-          <span>Interview Prep</span>
+        <a href="{{ url_for('interview.index') }}" title="Interview Prep" data-tooltip="Interview Prep" class="sidebar-link flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('interview.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-chat-square-quote{{ '-fill' if ep.startswith('interview.') else '' }} text-body-md shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label">Interview Prep</span>
         </a>
-        <a href="{{ url_for('profile.index') }}" class="flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep.startswith('profile.') else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
-          <i class="bi bi-person-circle text-body-md" aria-hidden="true"></i>
-          <span>Profile</span>
+        <a href="{{ url_for('profile.index') }}" title="Profile" data-tooltip="Profile" class="sidebar-link flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep == 'profile.index' else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-person-circle text-body-md shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label">Profile</span>
+        </a>
+        <a href="{{ url_for('profile.security') }}" title="Account &amp; Security" data-tooltip="Account &amp; Security" class="sidebar-link flex items-center gap-md px-md py-sm min-h-[40px] rounded font-label text-label-md transition-colors duration-state-change {{ 'bg-primary-container text-on-primary-container' if ep == 'profile.security' else 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface' }}">
+          <i class="bi bi-shield-lock{{ '-fill' if ep == 'profile.security' else '' }} text-body-md shrink-0" aria-hidden="true"></i>
+          <span class="sidebar-label">Account &amp; Security</span>
         </a>
       </nav>
 
-      <div class="p-lg border-t border-light-outline dark:border-dark-outline">
+      <div class="sidebar-engine-card p-lg border-t border-light-outline dark:border-dark-outline">
         <div class="rounded-md bg-light-surface-muted dark:bg-dark-surface-muted p-md flex flex-col gap-sm">
           <div class="flex flex-col items-start gap-xs">
             <span class="font-caption text-caption-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Local AI Engine</span>

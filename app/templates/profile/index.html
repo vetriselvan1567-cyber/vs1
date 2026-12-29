@@ -3,9 +3,9 @@
 {% block page_title %}Profile &amp; Settings{% endblock %}
 
 {% block content %}
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+<div class="max-w-3xl">
   <!-- Profile Form -->
-  <section class="lg:col-span-7 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-lg">
+  <section class="rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-lg">
     <div>
       <h2 class="font-headline text-headline-md">Personal Profile</h2>
       <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
@@ -74,42 +74,6 @@
       <div>
         <button type="submit" class="px-xl py-sm min-h-[42px] rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
           Save Profile
-        </button>
-      </div>
-    </form>
-  </section>
-
-  <!-- Security / Password Change -->
-  <section class="lg:col-span-5 rounded-md bg-light-surface-card dark:bg-dark-surface-card border border-light-outline dark:border-dark-outline p-xl shadow-sm flex flex-col gap-lg">
-    <div>
-      <h2 class="font-headline text-headline-md">Account Security</h2>
-      <p class="font-body text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted">
-        Update your password regularly to keep your account secure.
-      </p>
-    </div>
-
-    <form method="POST" action="{{ url_for('profile.index') }}" class="flex flex-col gap-md">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="action" value="change_password">
-
-      <label class="flex flex-col gap-xs">
-        <span class="font-label text-label-md">Current Password</span>
-        <input type="password" name="current_password" required class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
-      </label>
-
-      <label class="flex flex-col gap-xs">
-        <span class="font-label text-label-md">New Password</span>
-        <input type="password" name="new_password" required minlength="8" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
-      </label>
-
-      <label class="flex flex-col gap-xs">
-        <span class="font-label text-label-md">Confirm New Password</span>
-        <input type="password" name="confirm_password" required minlength="8" class="rounded px-md py-sm min-h-[40px] bg-light-surface-card dark:bg-dark-surface-card border border-light-outline-strong dark:border-dark-outline-strong">
-      </label>
-
-      <div>
-        <button type="submit" class="px-xl py-sm min-h-[42px] rounded border border-light-outline-strong dark:border-dark-outline-strong bg-light-surface-card dark:bg-dark-surface-card font-label text-label-md hover:bg-light-surface-muted dark:hover:bg-dark-surface-muted">
-          Update Password
         </button>
       </div>
     </form>

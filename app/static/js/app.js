@@ -112,6 +112,29 @@ document.addEventListener("DOMContentLoaded", () => {
   if (closeBtn) closeBtn.addEventListener("click", () => setDrawer(false));
   if (backdrop) backdrop.addEventListener("click", () => setDrawer(false));
 
+  // Collapsible Desktop Sidebar
+  const desktopSidebar = document.getElementById("desktop-sidebar");
+  const sidebarToggleBtn = document.getElementById("sidebar-toggle-btn");
+  const applySidebarState = (collapsed) => {
+    if (!desktopSidebar) return;
+    desktopSidebar.classList.toggle("is-collapsed", collapsed);
+    if (sidebarToggleBtn) {
+      sidebarToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      sidebarToggleBtn.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    }
+  };
+  if (desktopSidebar) {
+    const savedCollapsed = localStorage.getItem("acc_sidebar_collapsed") === "true";
+    applySidebarState(savedCollapsed);
+    if (sidebarToggleBtn) {
+      sidebarToggleBtn.addEventListener("click", () => {
+        const nextCollapsed = !desktopSidebar.classList.contains("is-collapsed");
+        applySidebarState(nextCollapsed);
+        localStorage.setItem("acc_sidebar_collapsed", String(nextCollapsed));
+      });
+    }
+  }
+
   // User Dropdown Menu
   const userMenuBtn = document.getElementById("user-menu-btn");
   const userMenuDropdown = document.getElementById("user-menu-dropdown");

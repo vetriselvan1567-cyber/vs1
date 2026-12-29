@@ -88,6 +88,35 @@ def index():
     return render_template("profile/index.html", user=user, roles=roles)
 
 
+@profile_bp.route("/account-security", methods=["GET", "POST"])
+@login_required
+def security():
+    user = get_current_user()
+    if request.method == "POST":
+        current_pw = request.form.get("current_password") or ""
+        new_pw = request.form.get("new_password") or ""
+        confirm_pw = request.form.get("confirm_password") or ""
+
+        if not user.check_password(current_pw):
+            flash("Current password is incorrect.", "danger")
+            return redirect(url_for("profile.security"))
+        err = validate_password(new_pw)
+        if err:
+            flash(err, "danger")
+            return redirect(url_for("profile.security"))
+        if new_pw != confirm_pw:
+            flash("New passwords do not match.", "danger")
+            return redirect(url_for("profile.security"))
+
+        user.set_password(new_pw)
+        db.session.commit()
+        log_activity(user.id, "profile", "Updated account password", "Security settings updated")
+        flash("Password updated successfully.", "success")
+        return redirect(url_for("profile.security"))
+
+    return render_template("profile/security.html", user=user)
+
+
 @profile_bp.route("/profile/theme", methods=["POST"])
 @login_required
 def toggle_theme():
